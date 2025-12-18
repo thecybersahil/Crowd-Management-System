@@ -1,0 +1,133 @@
+<div class="flex h-screen bg-slate-950 font-sans text-slate-200 selection:bg-teal-500/30">
+
+  <aside class="hidden md:flex flex-col z-20 w-64 bg-slate-900/50 backdrop-blur-md border-r border-slate-800">
+    <div class="flex items-center gap-3 p-6">
+      <div class="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-teal-400 to-teal-600 rounded-lg font-bold text-white shadow-lg shadow-teal-500/20">
+        K
+      </div>
+      <span class="text-xl font-bold tracking-tight text-white">Kloudspot</span>
+    </div>
+
+    <nav class="flex-1 mt-4 px-4 space-y-2">
+      <a routerLink="/dashboard" routerLinkActive="bg-teal-500/10 border-l-4 border-teal-500 text-teal-400" 
+         class="group flex items-center gap-3 px-4 py-3 rounded-r-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="group-hover:scale-110 transition-transform">🏠</span> Overview
+      </a>
+      <a routerLink="/visitor-logs" routerLinkActive="bg-teal-500/10 border-l-4 border-teal-500 text-teal-400" 
+         class="group flex items-center gap-3 px-4 py-3 rounded-r-lg text-slate-400 hover:text-white hover:bg-white/5 transition-all duration-200">
+        <span class="group-hover:scale-110 transition-transform">↗️</span> Crowd Entries
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800">
+      <button (click)="logout()" class="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors">
+        <span>🛑</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="relative flex-1 flex flex-col overflow-hidden">
+    
+    <div class="absolute top-0 left-0 z-0 w-full h-full overflow-hidden pointer-events-none">
+      <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-teal-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <header class="sticky top-0 z-10 flex items-center justify-between px-8 h-16 bg-slate-900/30 backdrop-blur-sm border-b border-slate-800">
+      <div class="flex items-center gap-4">
+        <span class="font-semibold text-slate-100">Crowd Solutions</span>
+        <span class="text-slate-600">|</span>
+        
+        <div class="relative group">
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-xs">▼</div>
+          <select (change)="onSiteChange($event)"
+                  class="appearance-none cursor-pointer bg-slate-800/50 border border-slate-700 text-slate-300 pl-4 pr-8 py-1.5 rounded-full text-sm hover:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors">
+            <option *ngFor="let site of siteState.sites()" 
+                    [value]="site.siteId" 
+                    [selected]="site.siteId === siteState.currentSite()?.siteId"
+                    class="bg-slate-900 text-slate-200 py-2">
+              📍 {{ site.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <button aria-label="Notifications" class="flex items-center justify-center w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-700 transition-all">🔔</button>
+        <div class="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white font-bold text-sm shadow-lg shadow-teal-500/20">A</div>
+        <button (click)="logout()" class="md:hidden text-sm text-slate-400 hover:text-white">Logout</button>
+      </div>
+    </header>
+
+    <div class="relative z-10 flex-1 p-8 space-y-6 overflow-y-auto">
+      
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-white">Crowd Entries</h2>
+          <p class="mt-1 text-sm text-slate-400">Detailed logs of visitor movements</p>
+        </div>
+        
+        <div class="relative">
+          <input type="date" 
+                 [ngModel]="selectedDate()" 
+                 (ngModelChange)="onDateChange($event)"
+                 class="bg-slate-800/50 border border-slate-700 text-slate-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:border-teal-500 transition-colors cursor-pointer [color-scheme:dark]">
+        </div>
+      </div>
+
+      <div class="overflow-hidden bg-slate-900/40 backdrop-blur-sm border border-slate-800 rounded-xl shadow-xl">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-800/80 text-xs font-semibold uppercase text-slate-400">
+            <tr>
+              <th scope="col" class="px-6 py-4">Name</th>
+              <th scope="col" class="px-6 py-4">Sex</th>
+              <th scope="col" class="px-6 py-4">Entry</th>
+              <th scope="col" class="px-6 py-4">Exit</th>
+              <th scope="col" class="px-6 py-4">Dwell Time</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-800 text-sm text-slate-300">
+            <tr *ngFor="let v of visitors()" class="group hover:bg-slate-800/40 transition-colors">
+              <td class="flex items-center gap-3 px-6 py-4">
+                <img [src]="v.avatar" loading="lazy" class="w-10 h-10 rounded-full border border-slate-600 group-hover:border-teal-500 transition-colors">
+                <span class="font-medium text-slate-200 group-hover:text-teal-400 transition-colors">{{ v.name }}</span>
+              </td>
+              <td class="px-6 py-4">{{ v.sex }}</td>
+              <td class="px-6 py-4 font-mono text-slate-400">{{ v.entryTime }}</td>
+              <td class="px-6 py-4 font-mono text-slate-400">{{ v.exitTime }}</td>
+              <td class="px-6 py-4">
+                <span *ngIf="v.dwellTime !== '--'" class="px-2 py-1 text-xs font-mono rounded bg-slate-800 border border-slate-700">
+                   {{ v.dwellTime }}
+                </span>
+                <span *ngIf="v.dwellTime === '--'" class="text-slate-600">-</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex justify-between items-center p-4 bg-slate-800/30 border-t border-slate-800">
+          <span class="text-xs text-slate-500">
+            Showing Page {{ currentPage() }} of {{ totalPages() }}
+          </span>
+
+          <div class="flex items-center gap-2">
+            <button (click)="prevPage()" [disabled]="currentPage() === 1" aria-label="Previous Page"
+              class="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              ‹
+            </button>
+
+            <button class="flex items-center justify-center w-8 h-8 rounded-lg bg-teal-500/20 border border-teal-500/50 text-teal-400 font-bold">
+              {{ currentPage() }}
+            </button>
+
+            <button (click)="nextPage()" [disabled]="currentPage() === totalPages()" aria-label="Next Page"
+              class="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              ›
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

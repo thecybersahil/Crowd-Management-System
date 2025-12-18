@@ -1,0 +1,89 @@
+<main class="relative min-h-screen flex items-center justify-center p-6 overflow-hidden bg-slate-950">
+  
+  <div class="absolute inset-0 z-0">
+    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop" 
+         alt="Office" class="w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-900/90 to-teal-900/80 mix-blend-multiply"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+    <section class="hidden lg:block text-white space-y-6">
+      <h1 class="text-5xl font-bold leading-tight tracking-tight">
+        Welcome to the <br> <span class="text-teal-400">Crowd Management</span> System
+      </h1>
+      <p class="text-lg text-slate-300 max-w-md leading-relaxed">
+        Securely monitor occupancy, analyze footfall trends, and manage your venue capacity in real-time.
+      </p>
+      <div class="flex gap-2 pt-4" aria-hidden="true">
+        <div class="h-1 w-16 bg-teal-500 rounded-full"></div>
+        <div class="h-1 w-4 bg-teal-500/50 rounded-full"></div>
+      </div>
+    </section>
+
+    <section class="w-full max-w-md mx-auto">
+      <div class="relative overflow-hidden p-8 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-2xl group">
+        
+        <div class="absolute -top-20 -right-20 w-40 h-40 bg-teal-500/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 text-center mb-8">
+          <div class="inline-flex items-center gap-2 mb-2">
+            <div class="flex items-center justify-center w-8 h-8 bg-teal-500 rounded-lg font-bold text-white shadow-lg">K</div>
+            <span class="text-2xl font-bold text-white tracking-wide">Kloudspot</span>
+          </div>
+          <p class="text-slate-300 text-sm">Please sign in to continue</p>
+        </div>
+
+        <div *ngIf="errorMessage()" 
+             class="mb-6 p-3 flex items-center gap-2 bg-red-500/20 border border-red-500/50 rounded-lg text-red-100 text-sm backdrop-blur-sm relative z-20">
+          <span>⚠️</span> {{ errorMessage() }}
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="relative z-10 space-y-5" novalidate>
+          
+          <div class="space-y-1">
+            <label for="email" class="block ml-1 text-xs font-medium text-teal-200 uppercase tracking-wider">Log In</label>
+            <div class="relative group/input">
+              <input type="email" id="email" formControlName="email" 
+                     class="w-full px-4 py-3 bg-slate-900/50 border rounded-xl text-white placeholder-slate-500 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500"
+                     [class.border-red-500]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+                     [class.border-slate-600-50]="!loginForm.get('email')?.invalid"
+                     placeholder="admin@kloudspot.com">
+              <div class="absolute right-3 top-3 text-slate-500">✉️</div>
+            </div>
+            
+            <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="text-red-400 text-xs ml-1 font-medium animate-pulse">
+              <span *ngIf="loginForm.get('email')?.hasError('required')">Email is required.</span>
+              <span *ngIf="loginForm.get('email')?.hasError('email')">Please enter a valid email.</span>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="password" class="block ml-1 text-xs font-medium text-teal-200 uppercase tracking-wider">Password</label>
+            <div class="relative group/input">
+              <input type="password" id="password" formControlName="password" 
+                     class="w-full px-4 py-3 bg-slate-900/50 border rounded-xl text-white placeholder-slate-500 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500"
+                     [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+                     [class.border-slate-600-50]="!loginForm.get('password')?.invalid"
+                     placeholder="••••••••">
+              <div class="absolute right-3 top-3 text-slate-500">🔒</div>
+            </div>
+
+            <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="text-red-400 text-xs ml-1 font-medium animate-pulse">
+              Password is required.
+            </div>
+          </div>
+
+          <button type="submit" [disabled]="isLoading()" 
+                  class="w-full mt-4 py-3.5 px-4 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            <span *ngIf="!isLoading()">Sign In ➝</span>
+            <span *ngIf="isLoading()">Authenticating...</span>
+          </button>
+          
+          <p class="mt-6 text-center text-xs text-slate-400">Protected by Kloudspot Security Systems</p>
+        </form>
+
+      </div>
+    </section>
+  </div>
+</main>
